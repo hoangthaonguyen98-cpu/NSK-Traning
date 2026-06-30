@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="vi"><!-- NSK Handpiece post-training quiz -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Font hiển thị. Muốn đổi font: thay link này + biến --font bên dưới. -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     1) DESIGN TOKENS — ĐỔI GIAO DIỆN Ở ĐÂY
+     Sửa màu / bo góc / font tại đây là cả trang đổi theo.
+     ============================================================ */
+  :root {
+    --primary: #0E8C8C;        /* NSK teal — màu thương hiệu chính */
+    --primary-dark: #0A6E6E;
+    --primary-light: #E6F4F4;
+    --accent: #F5A623;
+    --text: #15151B;
+    --text-muted: #6B6B7A;
+    --bg: #F7F7FB;
+    --white: #FFFFFF;
+    --border: #E6E6EE;
+    --success: #16A34A;
+    --success-light: #F0FDF4;
+    --error: #DC2626;
+    --error-light: #FEF2F2;
+    --font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 1px 3px rgba(15,15,30,.05), 0 8px 24px rgba(15,15,30,.06);
+    --maxw: 720px;
+  }
+
+  /* ============================================================
+     2) BASE STYLES — thường không cần sửa
+     ============================================================ */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  ul { list-style: none; }
+  body {
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+
+  /* Màn hình (screen) — chỉ 1 cái .active hiện tại một thời điểm */
+  .screen { display: none; min-height: 100vh; padding: 40px 0 80px; }
+  .screen.active { display: block; animation: fade .35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .eyebrow {
+    display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .04em;
+    text-transform: uppercase; color: var(--primary);
+    background: var(--primary-light); padding: 6px 12px; border-radius: 999px; margin-bottom: 18px;
+  }
+  h1 { font-size: clamp(28px, 5vw, 40px); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+  h2 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .lead { font-size: 17px; color: var(--text-muted); margin-top: 16px; }
+  .muted { color: var(--text-muted); }
+
+  /* Nút */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    font-family: var(--font); font-size: 16px; font-weight: 600; border: none;
+    padding: 14px 26px; border-radius: var(--radius-sm); transition: .18s;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--text-muted); }
+  .btn-ghost:hover { color: var(--text); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+  /* Hero meta chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0; }
+  .chip { background: var(--white); border: 1px solid var(--border); border-radius: 999px;
+    padding: 8px 16px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow); }
+  .hero-actions { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+
+  /* Card cảnh báo / lưu ý */
+  .note { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; margin: 24px 0; box-shadow: var(--shadow); }
+  .note strong { color: var(--text); }
+  .note p + p { margin-top: 10px; }
+
+  /* QUIZ: progress */
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .quiz-count { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+  .progress { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 28px; }
+  .progress-fill { height: 100%; width: 0; background: var(--primary); border-radius: 999px; transition: width .3s ease; }
+
+  .q-module { font-size: 13px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: .03em; }
+  .q-context { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; margin: 14px 0 20px; box-shadow: var(--shadow); font-size: 15px; }
+  .q-context p { margin: 8px 0; }
+  .q-context ul li { position: relative; padding-left: 18px; margin: 6px 0; }
+  .q-context ul li::before { content: "•"; position: absolute; left: 2px; color: var(--primary); }
+  .q-context table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  .q-context th, .q-context td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  .q-context th { background: var(--bg); font-weight: 600; }
+  .q-question { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+
+  /* Đáp án */
+  .options { display: flex; flex-direction: column; gap: 12px; transition: opacity .2s; }
+  .option {
+    display: flex; gap: 14px; align-items: flex-start; text-align: left; width: 100%;
+    background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; cursor: pointer; font-family: var(--font); font-size: 15px; transition: .15s;
+  }
+  .option:hover { border-color: var(--primary); }
+  .option.selected { border-color: var(--primary); background: var(--primary-light); }
+  .option:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .badge { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+    background: var(--bg); border: 1px solid var(--border); font-weight: 700; font-size: 14px; }
+  .option.selected .badge { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; }
+
+  /* KẾT QUẢ */
+  .score-ring { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 24px; }
+  .score-num { font-size: 56px; font-weight: 800; color: var(--primary); line-height: 1; }
+  .score-den { font-size: 22px; font-weight: 600; color: var(--text-muted); }
+  .result-body { white-space: pre-line; color: var(--text-muted); font-size: 16px; margin-top: 10px; }
+  .diag-head { margin: 34px 0 14px; }
+  .diag-card { background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .diag-card .name { font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+  .diag-card .text { color: var(--text-muted); font-size: 15px; }
+  .diag-card .tag { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 600;
+    color: var(--primary); background: var(--primary-light); padding: 5px 12px; border-radius: 999px; }
+
+  .cta-block { background: var(--primary); color: #fff; border-radius: var(--radius);
+    padding: 30px; margin: 36px 0; text-align: center; }
+  .cta-block h2 { color: #fff; }
+  .cta-block p { color: rgba(255,255,255,.85); margin: 10px 0 20px; }
+  .cta-block .btn { background: #fff; color: var(--primary); }
+  .cta-block .btn:hover { background: var(--primary-light); }
+
+  /* Accordion xem đáp án */
+  .acc-head { margin: 36px 0 14px; }
+  .acc-item { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    margin-bottom: 10px; overflow: hidden; }
+  .acc-trigger { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: none; font-family: var(--font); font-size: 15px; font-weight: 600; padding: 16px 18px; }
+  .acc-status { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 13px; color: #fff; }
+  .acc-status.ok { background: var(--success); }
+  .acc-status.no { background: var(--error); }
+  .acc-trigger .chev { margin-left: auto; transition: transform .2s; }
+  .acc-trigger[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .acc-panel { display: none; padding: 0 18px 18px; font-size: 14px; color: var(--text-muted); }
+  .acc-panel.open { display: block; }
+  .acc-panel .pick { margin: 6px 0; }
+  .acc-panel .pick b { color: var(--text); }
+
+  /* Modal xác nhận làm lại */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: var(--radius); padding: 28px; max-width: 420px; width: 100%; box-shadow: var(--shadow); }
+  .modal h2 { margin-bottom: 10px; }
+  .modal-actions { display: flex; gap: 12px; margin-top: 22px; }
+  .modal-actions .btn { flex: 1; justify-content: center; }
+  .btn-danger { background: var(--error); color: #fff; }
+  .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+
+  @media (max-width: 520px) {
+    .hero-actions { flex-direction: column; align-items: stretch; }
+    .quiz-nav .btn { padding: 12px 18px; font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, .screen.active { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     MÀN HÌNH 1 — HERO (trang chào)
+     ============================================================ -->
+<section id="screen-hero" class="screen active">
+  <div class="wrap">
+    <span class="eyebrow" id="hero-eyebrow">Bài test</span>
+    <h1 id="hero-title">Tiêu đề bài test của bạn</h1>
+    <p class="lead" id="hero-lead">Mô tả ngắn gọn bài test đo cái gì, dành cho ai.</p>
+    <div class="chips" id="hero-chips"><!-- JS đổ vào --></div>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="hero-start-btn">Bắt đầu →</button>
+      <span class="muted" style="font-size:14px;">Không cần nhập thông tin để làm bài</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MÀN HÌNH 2 — INTRO (lưu ý trước khi làm)
+     ============================================================ -->
+<section id="screen-intro" class="screen">
+  <div class="wrap">
+    <h2 id="intro-title">Lưu ý trước khi làm bài</h2>
+    <div class="note" id="intro-note"><!-- JS đổ vào --></div>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="intro-start-btn">Làm bài ngay →</button>
+      <button class="btn btn-ghost" id="intro-back-btn">← Quay lại</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MÀN HÌNH 3 — QUIZ (câu hỏi)
+     ============================================================ -->
+<section id="screen-quiz" class="screen">
+  <div class="wrap">
+    <div class="quiz-top">
+      <span class="q-module" id="q-module"></span>
+      <span class="quiz-count"><span id="q-current">1</span> / <span id="q-total">0</span></span>
+    </div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="q-context" id="q-context"></div>
+    <p class="q-question" id="q-question"></p>
+    <div class="options" id="options-list"></div>
+    <div class="quiz-nav">
+      <button class="btn btn-ghost" id="prev-btn">← Quay lại</button>
+      <button class="btn btn-ghost" id="reset-btn-quiz" style="font-size:14px;">Làm lại</button>
+      <button class="btn btn-primary" id="next-btn">Tiếp tục →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MÀN HÌNH 4 — RESULT (kết quả)
+     ============================================================ -->
+<section id="screen-result" class="screen">
+  <div class="wrap">
+    <span class="eyebrow">Kết quả</span>
+    <div class="score-ring">
+      <span class="score-num" id="result-score-number">0</span>
+      <span class="score-den">/ <span id="result-score-total">0</span></span>
+    </div>
+    <h1 id="result-headline"></h1>
+    <p class="result-body" id="result-body"></p>
+
+    <h2 class="diag-head" id="diagnosis-headline">Những phần bạn nên trau dồi thêm</h2>
+    <div id="diagnosis-cards"></div>
+
+    <div class="cta-block">
+      <h2 id="cta-title">Tiêu đề lời mời hành động</h2>
+      <p id="cta-text">Mô tả ngắn vì sao nên click.</p>
+      <a class="btn" id="result-cta-main" href="#" target="_blank" rel="noopener">Tìm hiểu thêm</a>
+    </div>
+
+    <h2 class="acc-head">Xem đáp án &amp; giải thích</h2>
+    <div id="answers-accordion"></div>
+
+    <div style="margin-top:30px;">
+      <button class="btn btn-ghost" id="retake-btn">Làm lại bài test</button>
+    </div>
+  </div>
+</section>
+
+<!-- Modal xác nhận làm lại -->
+<div class="modal-overlay" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h2 id="modal-title">Làm lại bài test?</h2>
+    <p class="muted">Các đáp án hiện tại sẽ bị xoá và bạn bắt đầu lại từ câu 1.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="modal-cancel-btn">Huỷ</button>
+      <button class="btn btn-danger" id="modal-confirm-btn">Làm lại từ đầu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   PHẦN A — CẤU HÌNH & NỘI DUNG  (CHỖ BẠN CHỈNH SỬA)
+   ================================================================ */
+
+const CONFIG = {
+  eyebrow: "NSK · Bài kiểm tra sau đào tạo",
+  title: "Kiến thức tay khoan nha khoa NSK",
+  lead: "20 câu trắc nghiệm kiểm tra kiến thức về tay khoan (handpiece) NSK sau buổi đào tạo.",
+  chips: ["20 câu hỏi", "Khoảng 12–15 phút", "1 đáp án đúng nhất"],
+
+  introTitle: "Lưu ý trước khi làm bài",
+  introParagraphs: [
+    "Bài gồm 20 câu trắc nghiệm, mỗi câu chỉ có một đáp án đúng nhất. Bạn có thể quay lại sửa đáp án trước khi xem kết quả.",
+    "**Chọn đáp án đúng nhất dựa trên kiến thức đã được đào tạo.**"
+  ],
+
+  // Link CTA sau khi xem kết quả — đổi sang tài liệu/đăng ký đào tạo thực tế của bạn.
+  ctaUrl: "https://example.com/tai-lieu-dao-tao-nsk",
+  ctaTitle: "Muốn ôn lại kiến thức tay khoan NSK?",
+  ctaText: "Xem lại tài liệu đào tạo và thông số các dòng sản phẩm NSK.",
+  ctaButton: "Xem tài liệu đào tạo",
+
+  storageKey: "nsk_handpiece_quiz_state"
+};
+
+/* Mỗi câu hỏi 1 object.
+   - context: hỗ trợ markdown nhẹ: dòng bắt đầu "•" -> bullet; bảng "| a | b |" -> table
+   - correct: id đáp án đúng */
+const QUESTIONS = [
+  {
+    id: 1, group: "g1", module: "Thương hiệu NSK",
+    question: "Thương hiệu NSK là tên viết tắt từ tên nhà sáng lập và lĩnh vực hoạt động. Ba chữ N-S-K lần lượt mang ý nghĩa gì?",
+    options: [
+      { id: "A", text: "Nakanishi (họ nhà sáng lập) – Shika (nha khoa) – Kikai (máy/cơ khí)." },
+      { id: "B", text: "Nippon (Nhật Bản) – Surgical (phẫu thuật) – Kit (bộ dụng cụ)." },
+      { id: "C", text: "New (mới) – Standard (tiêu chuẩn) – Kyoto (thành phố)." }
+    ],
+    correct: "A",
+    explanation: "NSK = Nakanishi – Shika – Kikai (họ nhà sáng lập – nha khoa – máy/cơ khí)."
+  },
+  {
+    id: 2, group: "g1", module: "Nhà máy NSK",
+    question: "Nhà máy CHÍNH của NSK đặt ở đâu?",
+    options: [
+      { id: "A", text: "Singapore (trụ sở khu vực cũ)." },
+      { id: "B", text: "Kanuma, tỉnh Tochigi – Nhật Bản." },
+      { id: "C", text: "Bangkok – Thái Lan (văn phòng NSK Asia)." }
+    ],
+    correct: "B",
+    explanation: "Nhà máy chính của NSK ở Kanuma, tỉnh Tochigi, Nhật Bản; vận hành 24/7."
+  },
+  {
+    id: 3, group: "g1", module: "Sản xuất NSK",
+    question: "Theo giới thiệu, cơ cấu sản xuất của NSK được mô tả như thế nào?",
+    options: [
+      { id: "A", text: "Khoảng 50% sản xuất tại Nhật, còn lại nhập khẩu." },
+      { id: "B", text: "Khoảng 90% sản xuất nội bộ, ~10% OEM, nhưng 100% “Made in Japan”." },
+      { id: "C", text: "100% thuê gia công OEM bên ngoài." }
+    ],
+    correct: "B",
+    explanation: "~90% sản xuất nội bộ (tới cả bo mạch PCB), ~10% OEM, nhưng 100% Made in Japan."
+  },
+  {
+    id: 4, group: "g2", module: "Phân loại tay khoan",
+    question: "Xét theo cơ chế quay, tay khoan nha khoa được chia thành mấy nhóm chính – và là những nhóm nào?",
+    options: [
+      { id: "A", text: "2 nhóm: tuabin khí (high speed) và tay khoan khuỷu / contra angle (low speed)." },
+      { id: "B", text: "3 nhóm: cao tốc, trung tốc và thấp tốc." },
+      { id: "C", text: "4 nhóm phân theo màu vòng trên thân máy." }
+    ],
+    correct: "A",
+    explanation: "Theo cơ chế quay có 2 nhóm chính: tuabin khí (high speed) và tay khoan khuỷu/contra angle (low speed)."
+  },
+  {
+    id: 5, group: "g2", module: "Cơ chế truyền động",
+    question: "Tay khoan tuabin khí (air turbine) làm quay đầu khoan bằng cách nào?",
+    options: [
+      { id: "A", text: "Dùng motor điện kéo trục." },
+      { id: "B", text: "Dùng luồng khí nén thổi làm quay cartridge." },
+      { id: "C", text: "Dùng hệ bánh răng giảm tốc." }
+    ],
+    correct: "B",
+    explanation: "Tuabin khí dùng luồng khí nén thổi làm quay cartridge (lõi quay)."
+  },
+  {
+    id: 6, group: "g2", module: "Bảo trì tay khoan",
+    question: "Khi tay khoan tuabin khí bị yếu hoặc không quay, kỹ thuật viên thường chỉ cần thay MỘT bộ phận để gần như trở lại như mới. Đó là bộ phận nào?",
+    options: [
+      { id: "A", text: "Trục truyền động (drive shaft)." },
+      { id: "B", text: "Cartridge (lõi quay)." },
+      { id: "C", text: "Cụm bánh răng đầu (head gear)." }
+    ],
+    correct: "B",
+    explanation: "Chỉ cần thay cartridge (lõi quay) là tay khoan tuabin khí gần như trở lại như mới."
+  },
+  {
+    id: 7, group: "g2", module: "Bảo trì tay khoan",
+    question: "Tay khoan khuỷu gồm 3 bộ phận chính quay đồng bộ: (1) cartridge, (2) trục truyền động, (3) cụm bánh răng đầu. Hai bộ phận nào THƯỜNG HỎNG NHẤT?",
+    options: [
+      { id: "A", text: "Bộ phận số 1 và số 2 (cartridge và trục truyền động)." },
+      { id: "B", text: "Vỏ thân và nút bấm tháo mũi." },
+      { id: "C", text: "Dây dẫn khí và đèn LED." }
+    ],
+    correct: "A",
+    explanation: "Cartridge và trục truyền động là hai bộ phận thường hỏng nhất (không quay hoặc kêu lạ)."
+  },
+  {
+    id: 8, group: "g3", module: "Tư vấn chọn máy",
+    question: "Khi tư vấn chọn tay khoan tuabin khí, NSK dùng một bộ tiêu chí gồm mấy yếu tố và là những yếu tố nào?",
+    options: [
+      { id: "A", text: "3 yếu tố: giá – màu sắc – thương hiệu." },
+      { id: "B", text: "5 yếu tố: có đèn hay không, kiểu kết nối, kích thước đầu, vật liệu, ngân sách." },
+      { id: "C", text: "7 yếu tố theo tiêu chuẩn ISO." }
+    ],
+    correct: "B",
+    explanation: "5 yếu tố: có đèn hay không, kiểu kết nối, kích thước đầu, vật liệu, ngân sách."
+  },
+  {
+    id: 9, group: "g3", module: "Khớp nối",
+    question: "Khớp QD (Quick Disconnect) cho phép tay khoan XOAY TỰ DO bao nhiêu độ?",
+    options: [
+      { id: "A", text: "90°." },
+      { id: "B", text: "180°." },
+      { id: "C", text: "360°." }
+    ],
+    correct: "C",
+    explanation: "Khớp QD cho phép tay khoan xoay tự do 360°, tiện thao tác và kiểm soát nhiễm khuẩn tốt hơn."
+  },
+  {
+    id: 10, group: "g4", module: "Kiểm soát nhiễm khuẩn",
+    question: "Trong nha khoa, mầm bệnh có thể lây nhiễm qua hai con đường chính nào?",
+    options: [
+      { id: "A", text: "Tiếp xúc trực tiếp (direct contact) và qua giọt bắn / khí dung (aerosol)." },
+      { id: "B", text: "Qua ánh sáng đèn và qua tiếng ồn." },
+      { id: "C", text: "Qua nguồn điện và qua khí nén." }
+    ],
+    correct: "A",
+    explanation: "Hai con đường chính: tiếp xúc trực tiếp và qua giọt bắn / khí dung (aerosol)."
+  },
+  {
+    id: 11, group: "g4", module: "Kiểm soát nhiễm khuẩn",
+    question: "Trong quy trình xử lý tay khoan sau mỗi ca (xịt dầu – làm sạch – đóng gói), biện pháp DIỆT KHUẨN HIỆU QUẢ NHẤT là gì?",
+    options: [
+      { id: "A", text: "Chỉ xịt chai dầu rồi dùng ngay cho ca tiếp theo." },
+      { id: "B", text: "Lau cồn bên ngoài thân máy." },
+      { id: "C", text: "Hấp tiệt trùng (autoclave) sau mỗi ca." }
+    ],
+    correct: "C",
+    explanation: "Hấp tiệt trùng (autoclave) sau mỗi ca là biện pháp diệt khuẩn hiệu quả nhất."
+  },
+  {
+    id: 12, group: "g4", module: "Phòng vệ kép",
+    question: "Hệ thống kiểm soát nhiễm khuẩn “phòng vệ kép” (Dual Defense) của NSK gồm hai cơ chế nào?",
+    options: [
+      { id: "A", text: "Clean Head System và Anti-Retraction Valve (ARV)." },
+      { id: "B", text: "Quattro Spray và chuck nhấn nút." },
+      { id: "C", text: "Khớp PTL và khớp QD." }
+    ],
+    correct: "A",
+    explanation: "Dual Defense = Clean Head System + Anti-Retraction Valve (ARV)."
+  },
+  {
+    id: 13, group: "g4", module: "Van chống hút ngược",
+    question: "Van chống hút ngược (Anti-Retraction Valve – ARV) đảm nhiệm chức năng gì?",
+    options: [
+      { id: "A", text: "Tăng công suất quay cho cartridge." },
+      { id: "B", text: "Ngăn nước / dịch nhiễm bẩn bị hút ngược trở lại đường nước của unit." },
+      { id: "C", text: "Làm tăng độ sáng của đèn LED." }
+    ],
+    correct: "B",
+    explanation: "ARV ngăn nước/dịch đã nhiễm bẩn bị hút ngược trở lại đường nước của unit."
+  },
+  {
+    id: 14, group: "g4", module: "Vận hành an toàn",
+    question: "Một phòng khám chỉnh áp suất khí CAO hơn khuyến nghị để “cắt cho mạnh”. Việc dùng áp suất quá cao có thể gây hậu quả nào?",
+    options: [
+      { id: "A", text: "Giảm tuổi thọ cartridge, gây rung và làm cháy/hỏng đèn LED nhanh." },
+      { id: "B", text: "Giúp cartridge và đèn LED bền hơn theo thời gian." },
+      { id: "C", text: "Hoàn toàn không ảnh hưởng đến tay khoan." }
+    ],
+    correct: "A",
+    explanation: "Áp suất quá cao làm giảm tuổi thọ cartridge, gây rung và làm hỏng đèn LED nhanh."
+  },
+  {
+    id: 15, group: "g3", module: "Dòng sản phẩm",
+    question: "Dòng tay khoan tuabin khí nào của NSK có công suất MẠNH NHẤT (tới 44 W ở 0,42 MPa), thân titanium nhẹ, cắt được cả vật liệu cứng như zirconia?",
+    options: [
+      { id: "A", text: "PanaAir FX (dòng Basic)." },
+      { id: "B", text: "Pico (tay khoan nhỏ nhất)." },
+      { id: "C", text: "Ti-Max Z990L (dòng Premium)." }
+    ],
+    correct: "C",
+    explanation: "Ti-Max Z990L (Premium): tới 44 W ở 0,42 MPa, thân titanium nhẹ, cắt được zirconia."
+  },
+  {
+    id: 16, group: "g3", module: "Tính năng Quick-Stop",
+    question: "Chức năng Quick-Stop giúp mũi khoan dừng trong khoảng bao lâu (so với 2–3 giây ở tay khoan thường)?",
+    options: [
+      { id: "A", text: "Khoảng 1 giây." },
+      { id: "B", text: "Khoảng 5 giây." },
+      { id: "C", text: "Khoảng 10 giây." }
+    ],
+    correct: "A",
+    explanation: "Quick-Stop giúp mũi dừng trong ~1 giây, rút ngắn quán tính nên giảm hút ngược."
+  },
+  {
+    id: 17, group: "g3", module: "Tính năng DynaLED",
+    question: "Nhiều ghế nha khoa cũ không có nguồn điện / optic block. Dòng DynaLED vẫn cho ánh sáng (tới ~25.000 LUX) là nhờ cơ chế nào?",
+    options: [
+      { id: "A", text: "Pin lithium sạc gắn trong thân tay khoan." },
+      { id: "B", text: "Dynamo tự phát điện bên trong (khí nén vừa quay cartridge vừa quay bộ phát điện)." },
+      { id: "C", text: "Bắt buộc lấy điện từ ghế nha khoa." }
+    ],
+    correct: "B",
+    explanation: "DynaLED có dynamo tự phát điện: khí nén vừa quay cartridge vừa quay bộ phát điện."
+  },
+  {
+    id: 18, group: "g2", module: "Vòng màu tỷ số truyền",
+    question: "Trên tay khoan khuỷu, vòng màu ĐỎ (Red ring) tương ứng với loại nào?",
+    options: [
+      { id: "A", text: "Tăng tốc, tỷ số 1:5 (high speed)." },
+      { id: "B", text: "Cùng tốc độ, tỷ số 1:1 (vòng xanh dương)." },
+      { id: "C", text: "Giảm tốc, ví dụ 16:1 (vòng xanh lá)." }
+    ],
+    correct: "A",
+    explanation: "Vòng đỏ = tăng tốc, tỷ số 1:5 (high speed)."
+  },
+  {
+    id: 19, group: "g2", module: "Tay khoan tăng tốc 1:5",
+    question: "Vì sao tay khoan khuỷu tăng tốc 1:5 (vòng đỏ) BẮT BUỘC dùng với micro motor điện chứ không dùng motor khí?",
+    options: [
+      { id: "A", text: "Vì motor điện (40.000 × 5 = 200.000 RPM) đạt yêu cầu, còn motor khí (25.000 × 5 = 125.000 RPM) quá chậm." },
+      { id: "B", text: "Vì motor khí gây ồn hơn motor điện." },
+      { id: "C", text: "Vì motor điện rẻ hơn motor khí." }
+    ],
+    correct: "A",
+    explanation: "Cắt men cần ~150.000 RPM. 1:5 + motor điện = 200.000 RPM (đạt); 1:5 + motor khí = 125.000 RPM (không đạt)."
+  },
+  {
+    id: 20, group: "g4", module: "Aerosol & nhiễm khuẩn",
+    question: "So sánh phát tán giọt bắn (aerosol): loại tay khoan nào tạo ra NHIỀU aerosol hơn, nguy cơ nhiễm khuẩn cao hơn?",
+    options: [
+      { id: "A", text: "Tay khoan tuabin khí (dùng khí để quay)." },
+      { id: "B", text: "Tay khoan khuỷu / contra angle (dùng bánh răng để quay)." },
+      { id: "C", text: "Cả hai tạo lượng aerosol như nhau." }
+    ],
+    correct: "A",
+    explanation: "Tuabin khí dùng khí để quay nên tạo nhiều aerosol hơn, nguy cơ nhiễm khuẩn cao hơn."
+  }
+];
+
+/* Nhóm năng lực để chẩn đoán. questionIds phải khớp id ở QUESTIONS. */
+const GROUPS = [
+  {
+    id: "g1", title: "Thương hiệu & Nhà máy NSK", questionIds: [1, 2, 3],
+    body: "Phần kiến thức nền về NSK: ý nghĩa thương hiệu, nhà máy chính và cơ cấu sản xuất.\n\nĐây là phần nên ôn lại để tự tin giới thiệu nguồn gốc và uy tín sản phẩm NSK với khách hàng."
+  },
+  {
+    id: "g2", title: "Phân loại, cơ chế & bảo trì tay khoan", questionIds: [4, 5, 6, 7, 18, 19],
+    body: "Hiểu cách phân loại tay khoan, cơ chế truyền động, bộ phận dễ hỏng và ý nghĩa vòng màu tỷ số truyền.\n\nĐây là phần nên ôn lại để tư vấn kỹ thuật và xử lý sự cố chính xác."
+  },
+  {
+    id: "g3", title: "Dòng sản phẩm, tính năng & tư vấn chọn máy", questionIds: [8, 9, 15, 16, 17],
+    body: "Nắm bộ tiêu chí chọn máy, kiểu kết nối và đặc điểm nổi bật của các dòng (Ti-Max, Quick-Stop, DynaLED).\n\nĐây là phần nên ôn lại để tư vấn đúng sản phẩm theo nhu cầu phòng khám."
+  },
+  {
+    id: "g4", title: "Kiểm soát nhiễm khuẩn & vận hành an toàn", questionIds: [10, 11, 12, 13, 14, 20],
+    body: "Hiểu con đường lây nhiễm, quy trình tiệt trùng, hệ Dual Defense và vận hành áp suất an toàn.\n\nĐây là phần nên ôn lại để đảm bảo an toàn nhiễm khuẩn và độ bền thiết bị."
+  }
+];
+
+/* Xếp loại theo SỐ CÂU ĐÚNG (thang 20). min/max phủ kín dải điểm. */
+const RESULTS = [
+  { min: 0, max: 10, headline: "Bạn cần ôn lại kiến thức nền tảng về tay khoan NSK.",
+    body: "Một số phần kiến thức cốt lõi còn chưa vững. Hãy xem lại tài liệu đào tạo theo các nhóm gợi ý bên dưới trước khi tư vấn cho khách hàng." },
+  { min: 11, max: 15, headline: "Bạn đã nắm được phần lớn kiến thức, nhưng còn vài điểm cần củng cố.",
+    body: "Bạn trả lời đúng đa số câu. Tập trung ôn lại đúng những nhóm còn sai nhiều bên dưới để hoàn thiện." },
+  { min: 16, max: 18, headline: "Bạn nắm kiến thức tay khoan NSK khá chắc.",
+    body: "Kết quả tốt. Chỉ cần rà lại một vài chi tiết ở phần còn sai để tư vấn thật chuẩn xác." },
+  { min: 19, max: 20, headline: "Xuất sắc — bạn nắm vững kiến thức tay khoan NSK.",
+    body: "Bạn trả lời gần như tuyệt đối. Bạn đã sẵn sàng tư vấn kỹ thuật và xử lý các tình huống thực tế về tay khoan NSK." }
+];
+
+
+/* ================================================================
+   PHẦN B — ENGINE  (THƯỜNG KHÔNG CẦN SỬA)
+   ================================================================ */
+
+// --- Markdown nhẹ cho context ---
+function esc(t){return t.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+function renderContext(text){
+  const lines = text.split('\n'); let out=''; let list=[]; let tbl=[];
+  const flushList=()=>{ if(list.length){ out+='<ul>'+list.map(i=>'<li>'+esc(i.replace(/^•\s?/,''))+'</li>').join('')+'</ul>'; list=[]; } };
+  const flushTbl=()=>{ if(!tbl.length) return;
+    const rows=tbl.map(r=>r.split('|').filter(c=>c.trim()!=='').map(c=>c.trim()));
+    let h='<table><tr>'+rows[0].map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>';
+    for(let i=2;i<rows.length;i++) h+='<tr>'+rows[i].map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>';
+    out+=h+'</table>'; tbl=[]; };
+  lines.forEach(raw=>{ const l=raw.trim();
+    if(l.startsWith('|')){ flushList(); tbl.push(l); }
+    else if(l.startsWith('•')){ flushTbl(); list.push(l); }
+    else { flushList(); flushTbl(); if(l) out+='<p>'+esc(l)+'</p>'; }
+  });
+  flushList(); flushTbl(); return out;
+}
+function renderRich(text){ // in đậm **...** cho phần intro/note
+  return esc(text).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+}
+
+// --- State + localStorage ---
+const LS = CONFIG.storageKey;
+function defaultState(){ return { status:"not_started", index:0, answers:{}, score:0, completedAt:null }; }
+function loadState(){ try{ const r=localStorage.getItem(LS); if(r) return JSON.parse(r);}catch(e){} return defaultState(); }
+function saveState(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){} }
+function clearState(){ state=defaultState(); try{ localStorage.removeItem(LS);}catch(e){} }
+let state = loadState();
+
+// --- Điều hướng màn hình ---
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// --- Quiz ---
+function startQuiz(){ state.status="in_progress"; state.index=0; state.answers={}; saveState(); showScreen('screen-quiz'); renderQuestion(); }
+
+function renderQuestion(){
+  const q = QUESTIONS[state.index];
+  const total = QUESTIONS.length;
+  document.getElementById('q-total').textContent = total;
+  document.getElementById('q-current').textContent = state.index+1;
+  const pct = (state.index/total)*100;
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.querySelector('.progress').setAttribute('aria-valuenow', Math.round(pct));
+  document.getElementById('q-module').textContent = q.module || '';
+  const ctxEl = document.getElementById('q-context');
+  if (q.context && q.context.trim()) { ctxEl.style.display = ''; ctxEl.innerHTML = renderContext(q.context); }
+  else { ctxEl.style.display = 'none'; ctxEl.innerHTML = ''; }
+  document.getElementById('q-question').textContent = q.question;
+
+  const list = document.getElementById('options-list'); list.innerHTML='';
+  q.options.forEach(opt=>{
+    const sel = state.answers[q.id]===opt.id;
+    const btn = document.createElement('button');
+    btn.className='option'+(sel?' selected':''); btn.setAttribute('aria-pressed', sel);
+    btn.innerHTML = '<span class="badge">'+opt.id+'</span><span>'+esc(opt.text)+'</span>';
+    btn.addEventListener('click', ()=>selectAnswer(q.id, opt.id));
+    list.appendChild(btn);
+  });
+  document.getElementById('prev-btn').style.visibility = state.index===0 ? 'hidden':'visible';
+  document.getElementById('next-btn').textContent = state.index===total-1 ? 'Xem kết quả →' : 'Tiếp tục →';
+}
+
+function selectAnswer(qid, oid){
+  state.answers[qid]=oid; saveState();
+  document.querySelectorAll('#options-list .option').forEach(c=>{
+    const on = c.querySelector('.badge').textContent===oid;
+    c.classList.toggle('selected', on); c.setAttribute('aria-pressed', on);
+  });
+}
+
+function goNext(){
+  const q = QUESTIONS[state.index]; const total=QUESTIONS.length;
+  if(!state.answers[q.id]){ const l=document.getElementById('options-list'); l.style.opacity='.5'; setTimeout(()=>l.style.opacity='1',300); return; }
+  if(state.index===total-1){
+    if(!QUESTIONS.every(x=>state.answers[x.id])){ alert('Vui lòng trả lời đủ '+total+' câu.'); return; }
+    finishQuiz();
+  } else { state.index++; saveState(); renderQuestion(); }
+}
+function goPrev(){ if(state.index>0){ state.index--; saveState(); renderQuestion(); } }
+
+function finishQuiz(){
+  let s=0; QUESTIONS.forEach(q=>{ if(state.answers[q.id]===q.correct) s++; });
+  state.score=s; state.status="completed"; state.completedAt=new Date().toISOString(); saveState();
+  showResult();
+}
+
+// --- Result ---
+function showResult(){
+  showScreen('screen-result');
+  const score=state.score, total=QUESTIONS.length;
+  document.getElementById('result-score-number').textContent=score;
+  document.getElementById('result-score-total').textContent=total;
+
+  const tier = RESULTS.find(r=>score>=r.min && score<=r.max) || RESULTS[RESULTS.length-1];
+  document.getElementById('result-headline').textContent = tier.headline;
+  document.getElementById('result-body').textContent = tier.body;
+
+  // Chẩn đoán: nhóm có >=50% câu sai, lấy tối đa 2 nhóm yếu nhất
+  const scored = GROUPS.map(g=>{
+    const correct = g.questionIds.filter(id=>{ const q=QUESTIONS.find(x=>x.id===id); return state.answers[id]===q.correct; }).length;
+    const tot=g.questionIds.length; return {...g, correct, total:tot, wrong:tot-correct, ratio:correct/tot};
+  });
+  const weak = scored.filter(g=>g.wrong/g.total >= 0.5)
+                     .sort((a,b)=> b.wrong-a.wrong || GROUPS.indexOf(a)-GROUPS.indexOf(b))
+                     .slice(0,2);
+
+  const cards=document.getElementById('diagnosis-cards'); cards.innerHTML='';
+  const head=document.getElementById('diagnosis-headline');
+  if(weak.length===0){ head.style.display='none'; }
+  else{
+    head.style.display='';
+    weak.forEach(g=>{
+      const c=document.createElement('div'); c.className='diag-card';
+      c.innerHTML='<div class="name">'+esc(g.title)+'</div>'+
+                  '<div class="text">'+esc(g.body).replace(/\n\n/g,'<br><br>')+'</div>'+
+                  '<span class="tag">✦ Nội dung nên học thêm</span>';
+      cards.appendChild(c);
+    });
+  }
+
+  // CTA
+  document.getElementById('cta-title').textContent=CONFIG.ctaTitle;
+  document.getElementById('cta-text').textContent=CONFIG.ctaText;
+  const cta=document.getElementById('result-cta-main'); cta.textContent=CONFIG.ctaButton; cta.href=CONFIG.ctaUrl;
+
+  buildAccordion();
+}
+
+function buildAccordion(){
+  const box=document.getElementById('answers-accordion'); box.innerHTML='';
+  QUESTIONS.forEach((q,i)=>{
+    const ua=state.answers[q.id]; const ok=ua===q.correct;
+    const item=document.createElement('div'); item.className='acc-item';
+    const pid='acc-panel-'+q.id;
+    item.innerHTML =
+      '<button class="acc-trigger" aria-expanded="false" aria-controls="'+pid+'">'+
+        '<span class="acc-status '+(ok?'ok':'no')+'">'+(ok?'✓':'✕')+'</span>'+
+        '<span>Câu '+(i+1)+'. '+esc(q.module||'')+'</span>'+
+        '<span class="chev">▾</span>'+
+      '</button>'+
+      '<div class="acc-panel" id="'+pid+'">'+
+        '<p class="pick">Bạn chọn: <b>'+esc(ua||'—')+'</b> · Đáp án đúng: <b>'+esc(q.correct)+'</b></p>'+
+        '<p>'+esc(q.explanation)+'</p>'+
+      '</div>';
+    const trg=item.querySelector('.acc-trigger'); const pnl=item.querySelector('.acc-panel');
+    trg.addEventListener('click',()=>{ const open=pnl.classList.toggle('open'); trg.setAttribute('aria-expanded', open); });
+    box.appendChild(item);
+  });
+}
+
+// --- Modal làm lại ---
+function openReset(){ document.getElementById('reset-modal').classList.add('open'); }
+function closeReset(){ document.getElementById('reset-modal').classList.remove('open'); }
+function confirmReset(){ closeReset(); clearState(); showScreen('screen-hero'); }
+
+// --- Init: gắn nội dung CONFIG + sự kiện ---
+function init(){
+  document.getElementById('hero-eyebrow').textContent=CONFIG.eyebrow;
+  document.getElementById('hero-title').textContent=CONFIG.title;
+  document.getElementById('hero-lead').textContent=CONFIG.lead;
+  document.title=CONFIG.title;
+  document.getElementById('hero-chips').innerHTML=CONFIG.chips.map(c=>'<span class="chip">'+esc(c)+'</span>').join('');
+  document.getElementById('intro-title').textContent=CONFIG.introTitle;
+  document.getElementById('intro-note').innerHTML=CONFIG.introParagraphs.map(p=>'<p>'+renderRich(p)+'</p>').join('');
+
+  document.getElementById('hero-start-btn').addEventListener('click',()=>showScreen('screen-intro'));
+  document.getElementById('intro-back-btn').addEventListener('click',()=>showScreen('screen-hero'));
+  document.getElementById('intro-start-btn').addEventListener('click',startQuiz);
+  document.getElementById('next-btn').addEventListener('click',goNext);
+  document.getElementById('prev-btn').addEventListener('click',goPrev);
+  document.getElementById('reset-btn-quiz').addEventListener('click',openReset);
+  document.getElementById('retake-btn').addEventListener('click',openReset);
+  document.getElementById('modal-cancel-btn').addEventListener('click',closeReset);
+  document.getElementById('modal-confirm-btn').addEventListener('click',confirmReset);
+  document.getElementById('reset-modal').addEventListener('click',e=>{ if(e.target.id==='reset-modal') closeReset(); });
+
+  // Khôi phục phiên: nếu đã hoàn thành -> hiện kết quả; đang làm dở -> về câu đang làm
+  if(state.status==='completed') showResult();
+  else if(state.status==='in_progress'){ showScreen('screen-quiz'); renderQuestion(); }
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
